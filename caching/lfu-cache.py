@@ -18,11 +18,13 @@ class DLL:
         self.head.next = self.tail
         self.tail.prev = self.head
 
-    def insert(self, head_node, new_node):  # head -> here ...... <- tail
-        new_node.next = head_node.next
-        new_node.prev = head_node
-        head_node.next.prev = new_node
-        head_node.next = new_node
+    def insert(self, new_node):
+        # Insert immediately after head
+        new_node.next = self.head.next
+        new_node.prev = self.head
+
+        self.head.next.prev = new_node
+        self.head.next = new_node
 
     # removing where the node is present and changing its prev and next pointers only
     def remove(self, node):
@@ -53,7 +55,7 @@ class LFUCache:
         node.freq += 1  # give incremented freq to the node
 
         # insert front of that freq list
-        self.freq_map[node.freq].insert(self.freq_map[node.freq].head, node)
+        self.freq_map[node.freq].insert(node)
 
     def get(self, key: int) -> int:
         if key in self.cache:
@@ -80,7 +82,7 @@ class LFUCache:
 
             new_node = Node(key, value)
             self.cache[key] = new_node
-            self.freq_map[1].insert(self.freq_map[1].head, new_node)
+            self.freq_map[1].insert(new_node)
             self.min_freq = 1
 
 ope = [
@@ -98,6 +100,12 @@ ope = [
 ]
 cache = [[2], [1, 1], [2, 2], [1], [3, 3], [2], [3], [4, 4], [1], [3], [4]]
 
+lfu = LFUCache(cache[0][0])
+for i in range(1, len(ope)):
+    if ope[i] == "put":
+        lfu.put(*cache[i])
+    elif ope[i] == "get":
+        print(lfu.get(*cache[i]))
 
 '''
 # Important Variant:
