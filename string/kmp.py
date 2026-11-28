@@ -21,15 +21,15 @@ class Solution:
 
         return lps
     
-    def kmpSearch(self, text: str, pattern: str, start: int = 0) -> int:
+    def kmpSearch(self, text: str, pattern: str) -> int:
 
         if not pattern:
-            return start
+            return 0
 
         j = 0
         lps = self.pieTable(pattern)
 
-        for i in range(start, len(text)):
+        for i in range(len(text)):
 
             while j > 0 and text[i] != pattern[j]:
                 j = lps[j - 1]
@@ -37,6 +37,7 @@ class Solution:
             if text[i] == pattern[j]:
                 j += 1
 
+            # yha pe hum check kar rahe hai ki pattern ka pura match mil gaya ya nahi, agar mil gaya to starting index return kar dete hai.
             if j == len(pattern):
                 return i - len(pattern) + 1
 
