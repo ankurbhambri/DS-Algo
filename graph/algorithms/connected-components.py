@@ -125,3 +125,54 @@ class Solution:
 
 print(Solution().countCompleteComponents(6, [[0, 1], [0, 2], [1, 2], [3, 4]]))  # Output: 1
 print(Solution().countCompleteComponents(6, [[0, 1], [0, 2], [1, 2], [3, 4], [4, 5]]))  # Output: 0
+
+
+# TC: O(α(n)) for each union and find operation, where α is the inverse Ackermann function
+# SC: O(n) for storing parent and rank arrays
+class UnionFind:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.rank = [0] * n
+        self.components = n
+
+    def find(self, x):
+        if self.parent[x] != x:
+            self.parent[x] = self.find(self.parent[x])
+        return self.parent[x]
+
+    def union(self, x, y):
+        root_x = self.find(x)
+        root_y = self.find(y)
+
+        if root_x == root_y:
+            return
+
+        if self.rank[root_x] < self.rank[root_y]:
+            root_x, root_y = root_y, root_x
+
+        self.parent[root_y] = root_x
+
+        # agar tree ki rank same h to root_x ki rank badha do, else large tree ki rank wahi rahegi
+        if self.rank[root_x] == self.rank[root_y]:
+            self.rank[root_x] += 1
+
+        self.components -= 1
+
+    def count_components(self):
+        return self.components
+
+
+uf = UnionFind(7)
+
+edges = [
+    (0, 1),
+    (1, 2),
+    (2, 3),
+    (4, 5),
+    (5, 6)
+]
+
+for u, v in edges:
+    uf.union(u, v)
+
+print(uf.count_components())  # 2
