@@ -254,3 +254,97 @@ class Solution:
 
 print(Solution().applySubstitutions([["A","abc"],["B","def"]], "%A%_%B%")) # "abc_def"
 print(Solution().applySubstitutions([["A","bce"],["B","ace"],["C","abc%B%"]], "%A%_%B%_%C%")) # "bce_ace_abcace" 
+
+
+# https://leetcode.com/problems/sort-items-by-groups-respecting-dependencies/
+
+class Solution:
+    def sortItems(self, n, m, group, beforeItems):
+
+        # Step 1: Assign a unique group to ungrouped items
+        for i in range(n):
+            if group[i] == -1:
+                group[i] = m
+                m += 1
+
+        # Step 2: Build graphs
+        group_graph = defaultdict(list)
+        item_graph = defaultdict(list)
+
+        group_indegree = [0] * m
+        item_indegree = [0] * n
+
+        group_items = [[] for _ in range(m)]
+
+        for i in range(n):
+            group_items[group[i]].append(i)
+
+        # Step 3: Build dependency edges
+        for curr in range(n):
+            for prev in beforeItems[curr]:
+
+                if group[prev] == group[curr]:
+                    # print(prev, curr)
+                    # Same group: item dependency
+                    item_graph[prev].append(curr)
+                    item_indegree[curr] += 1
+
+                else:
+                    # Different groups: group dependency
+                    group_graph[group[prev]].append(group[curr])
+                    group_indegree[group[curr]] += 1
+
+        # Step 4: Topological sort
+        def topo_sort(graph, indegree, nodes):
+
+            q = deque(node for node in nodes if indegree[node] == 0)
+
+            result = []
+
+            while q:
+                node = q.popleft()
+                result.append(node)
+
+                for nei in graph[node]:
+                    indegree[nei] -= 1
+
+                    if indegree[nei] == 0:
+                        q.append(nei)
+
+            if len(result) == len(nodes):
+                return result
+
+            return []
+
+        # Step 5: Sort groups
+        group_order = topo_sort(
+            group_graph,
+            group_indegree,
+            range(m)
+        )
+
+        if not group_order:
+            return []
+
+        # Step 6: Sort items inside each group
+        answer = []
+
+        for g in group_order:
+
+            items = group_items[g]
+
+            sorted_items = topo_sort(
+                item_graph,
+                item_indegree,
+                items
+            )
+
+            if not sorted_items:
+                return []
+
+            answer.extend(sorted_items)
+
+        return answer
+
+
+print(Solution().sortItems(8, 2, [-1,-1,1,0,0,1,0,-1], [[],[6],[5],[6],[3,6],[],[],[]]))
