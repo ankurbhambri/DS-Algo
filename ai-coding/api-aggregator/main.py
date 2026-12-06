@@ -142,6 +142,8 @@ async def execute_resilient(
     for attempt in range(policy.max_retries + 1):
         try:
             result = await fn()
+            # again yha pe on_success call kar rahe hain agar request successful ho jaye
+            # taaki circuit breaker ko pata chal jaye ki service ab healthy hai
             breaker.on_success()
             return result
         except Exception as exc:
@@ -169,9 +171,15 @@ class ServiceBreakers:
     notif: CircuitBreaker
 
 
-@asynccontextmanager
+# yeh lifespan context manager hai jo app ke startup aur shutdown ke time pe circuit breakers aur HTTP client ko initialize karega
+# yha pe app ke startup aur shutdown ke time pe HTTP client aur circuit breakers ko manage karne ka logic hoga
+@asynccontextmanager # means yeh function ek async context manager return karega jo app ke startup aur shutdown ke time pe execute hoga
 async def lifespan(app: FastAPI):
+
+    # Initialize app-level state for circuit breakers and HTTP client
     limits = httpx.Limits(max_connections=100, max_keepalive_connections=20, keepalive_expiry=30.0)
+
+    # Default timeout configuration for HTTP client
     default_timeout = httpx.Timeout(connect=0.5, read=2.0, write=1.0, pool=0.5)
 
     # App-level breakers taaki state across requests persist kare
@@ -185,7 +193,7 @@ async def lifespan(app: FastAPI):
         app.state.http_client = client
         yield
 
-
+# Initialize FastAPI app with the custom lifespan context manager
 app = FastAPI(title="Resilient Dashboard Aggregator", lifespan=lifespan)
 
 
