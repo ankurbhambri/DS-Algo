@@ -1,4 +1,3 @@
-
 import time
 
 from board import Player
@@ -150,6 +149,7 @@ class Solver:
                 raise TimeoutError
 
     def root_search(self, me, opp, heights, moves, depth):
+
         alpha = -WIN_SCORE * 2
         beta = WIN_SCORE * 2
 
@@ -169,6 +169,7 @@ class Solver:
         )
 
         for col in ordered:
+
             bit = 1 << (col * STRIDE + heights[col])
 
             new_me = me | bit
@@ -196,6 +197,7 @@ class Solver:
         return best_score, best_move
 
     def negamax(self, me, opp, heights, depth, alpha, beta):
+
         self.check_time()
 
         if depth == 0:
@@ -282,6 +284,7 @@ class Solver:
         return best_score
 
     def evaluate(self, me, opp):
+
         score = 0
 
         # Center preference.
